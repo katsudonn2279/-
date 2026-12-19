@@ -813,6 +813,18 @@ button.gm{background:none;font-family:inherit;cursor:pointer}
 .dock #loc{flex:1.2;padding:0 6px;font-size:.82rem;white-space:nowrap}
 .dock #bk{flex:0 0 56px}
 .dock .ok{flex:1.4}
+
+:root{color-scheme:light dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+.hud{display:flex;flex-direction:column;max-height:calc(100% - 16px);overflow:hidden;background:var(--bg)}
+.hud .hr{flex:none}
+.hud.open .hx{display:flex;flex:1 1 auto;min-height:0;flex-direction:column}
+.rs{flex:1 1 auto;min-height:0;max-height:9em;overflow:auto;margin:4px 0 6px;padding-left:1.5em;list-style:decimal}
+.hb{flex:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.hb .gm{margin:0}
+.leaflet-control-attribution{max-width:80%;font-size:10px;line-height:1.5}
+#m.dk .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.55) brightness(.98) contrast(1.05)}
 </style>
 </head>
 <body>
@@ -821,7 +833,7 @@ button.gm{background:none;font-family:inherit;cursor:pointer}
 
 <div class="map" id="mp">
 <div id="m"></div>
-<div class="hud" id="hud" role="button" tabindex="0" aria-expanded="false"><div class="hr"><span id="arw" aria-hidden="true">↑</span><div><p class="big" id="nxt"></p><p class="k" id="dist"></p></div></div><div class="hx"><p class="k" id="gd"></p><p class="k" id="rsum"></p><ol class="rs" id="rs"></ol><button id="rr" type="button" class="gm">経路を更新</button> <a id="gm" class="gm" target="_blank" rel="noopener">Googleマップで開く</a></div></div>
+<div class="hud" id="hud" role="button" tabindex="0" aria-expanded="false"><div class="hr"><span id="arw" aria-hidden="true">↑</span><div><p class="big" id="nxt"></p><p class="k" id="dist"></p></div></div><div class="hx"><p class="k" id="gd"></p><p class="k" id="rsum"></p><ol class="rs" id="rs"></ol><div class="hb"><button id="rr" type="button" class="gm">経路を更新</button><a id="gm" class="gm" target="_blank" rel="noopener">Googleマップで開く</a></div></div></div>
 <div class="zc"><div class="zg"><button id="zi" type="button" aria-label="拡大">＋</button><button id="zo" type="button" aria-label="縮小">－</button></div><button id="zl" type="button" aria-label="現在地へ移動">◎</button><button id="rt" type="button" aria-pressed="false" aria-label="次の駅までの歩く経路を表示">経路</button><button id="zm" type="button" aria-expanded="false" aria-haspopup="true" aria-label="その他の操作">⋯</button></div>
 <div class="zmenu" id="zmenu" hidden><button id="zf" type="button">路線全体を表示</button><button id="zt" type="button">地図：淡色</button><button id="zr" type="button">向き：北が上</button><button id="zn" type="button"><span id="nd">N</span> 北を上に戻す</button><button id="zd" type="button">表示：自動</button><button id="zx" type="button">全画面表示</button></div>
 </div>
@@ -897,18 +909,19 @@ function fit(){map.invalidateSize();map.fitBounds(L.latLngBounds(R.slice(0,S.goa
 
 function draw(){
  lyr.clearLayers();
+ const dk=$('m').classList.contains('dk'),CS=dk?'#0b1015':'#14202b',RG=dk?'#e8edf1':'#14202b',FU=dk?'#18212a':'#fff';
  const n=R.length,lc=D[S.line].c,loop=!!D[S.line].loop,z=map.getZoom(),ll=R.map(s=>[s.la,s.lo]);
  const sty=i=>i<S.p?{color:lc,weight:7}:i===S.p?{color:lc,weight:7,dashArray:'2 10'}:{color:'#8a97a3',weight:6};
- for(let i=0;i<n-1;i++)L.polyline([ll[i],ll[i+1]],{color:'#14202b',weight:sty(i).weight+4,opacity:.85,lineCap:'round'}).addTo(lyr);
+ for(let i=0;i<n-1;i++)L.polyline([ll[i],ll[i+1]],{color:CS,weight:sty(i).weight+4,opacity:.85,lineCap:'round'}).addTo(lyr);
  for(let i=0;i<n-1;i++)L.polyline([ll[i],ll[i+1]],Object.assign({lineCap:'round',opacity:1},sty(i))).addTo(lyr);
  if(RT.on&&RT.pts.length>1){
-  L.polyline(RT.pts,{color:'#14202b',weight:9,opacity:.9,lineCap:'round',lineJoin:'round'}).addTo(lyr);
+  L.polyline(RT.pts,{color:CS,weight:9,opacity:.9,lineCap:'round',lineJoin:'round'}).addTo(lyr);
   L.polyline(RT.pts,{color:'#ff7a00',weight:5,lineCap:'round',lineJoin:'round'}).addTo(lyr);
   RT.st.forEach(s=>{if(s.maneuver.type!=='depart'&&s.maneuver.type!=='arrive')L.circleMarker([s.maneuver.location[1],s.maneuver.location[0]],{radius:4,color:'#14202b',weight:2,fillColor:'#fff',fillOpacity:1}).addTo(lyr)});
  }
  R.forEach((s,i)=>{
   if(loop&&i===n-1)return;
-  L.circleMarker(ll[i],{radius:i===S.p?10:i===S.goal?9:6,color:'#14202b',weight:3,fillColor:i<=S.p?lc:'#fff',fillOpacity:1}).addTo(lyr);
+  L.circleMarker(ll[i],{radius:i===S.p?10:i===S.goal?9:6,color:RG,weight:3,fillColor:i<=S.p?lc:FU,fillOpacity:1}).addTo(lyr);
   if(z>=14||i===S.p||i===S.p+1||i===S.goal)L.marker(ll[i],{icon:L.divIcon({className:'stl'+(i===S.p+1?' nx':''),html:esc(s.n),iconSize:null,iconAnchor:[-12,11]}),interactive:false,keyboard:false}).addTo(lyr);
  });
  trl.setLatLngs(tr);
@@ -1006,13 +1019,14 @@ function stepText(s){const m=s.maneuver,t=m.type,d=MOD[m.modifier]||'',n=s.name?
 const pp=q=>({la:q[0],lo:q[1]});
 function nr(p){let bi=0,bd=1e9;RT.pts.forEach((q,i)=>{const d=dist(pp(q),p);if(d<bd){bd=d;bi=i}});return[bi,bd]}
 function routeRest(){if(!G)return RT.dist;const r=nr(G);let s=r[1];for(let k=r[0];k<RT.pts.length-1;k++)s+=dist(pp(RT.pts[k]),pp(RT.pts[k+1]));return s}
+function mergeSteps(){const o=[];RT.st.forEach(s=>{const l=o[o.length-1];if(l&&s.distance<15&&s.maneuver.type!=='arrive')l.distance+=s.distance;else o.push({maneuver:s.maneuver,name:s.name,distance:s.distance})});return o}
 function routeUI(){
  $('rt').setAttribute('aria-pressed',RT.on);
  const off=!RT.on||S.p>=S.goal;
  $('rsum').hidden=$('rs').hidden=$('rr').hidden=off;
  if(off)return;
  $('rsum').textContent=RT.ld?'経路を調べています…':RT.pts.length?'歩く経路 '+fmt(RT.dist)+'・約'+Math.max(1,Math.round(RT.dur/60))+'分（'+(RT.fromG?'現在地から':R[S.p].n+'から')+'）':'経路が見つかりません';
- $('rs').innerHTML=RT.ld?'':RT.st.slice(0,10).map(s=>'<li>'+esc(stepText(s))+'<small> '+fmt(s.distance)+'</small></li>').join('');
+ $('rs').innerHTML=RT.ld?'':mergeSteps().slice(0,20).map(s=>'<li>'+esc(stepText(s))+'<small> '+fmt(s.distance)+'</small></li>').join('');
  if(RT.ld)return;
  if(RT.p!==S.p)getRoute();
  else if(G&&RT.pts.length&&Date.now()-RT.t>20000&&nr(G)[1]>120)getRoute();
@@ -1044,13 +1058,15 @@ function applyTheme(){
  const dk=th==='dark'||(th==='auto'&&!!mq&&mq.matches);
  $('m').classList.toggle('dk',dk&&ti!==2);
  $('zd').textContent='表示：'+THN[th];
+ if(R.length)draw();
 }
 $('zd').onclick=()=>{th=TH[(TH.indexOf(th)+1)%3];try{localStorage.setItem('ew3:th',th)}catch(e){}applyTheme()};
 if(mq&&mq.addEventListener)mq.addEventListener('change',applyTheme);
+map.attributionControl.setPrefix(false);
 function menu(o){$('zmenu').hidden=!o;$('zm').setAttribute('aria-expanded',o)}
 $('zm').onclick=()=>menu($('zmenu').hidden);
 $('zmenu').addEventListener('click',()=>setTimeout(()=>menu(false),0));
-map.on('click',()=>menu(false));
+map.on('click',()=>{menu(false);$('hud').classList.remove('open');$('hud').setAttribute('aria-expanded',false)});
 $('hud').onclick=e=>{if(e.target.closest('a'))return;const o=$('hud').classList.toggle('open');$('hud').setAttribute('aria-expanded',o)};
 $('bk').onclick=()=>{S.p=Math.max(S.p-1,0);save();render()};
 map.on('rotate',setArw);
