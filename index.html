@@ -763,35 +763,57 @@ main{padding-bottom:110px}
 #nd{display:inline-block;font-weight:900}
 .map.full{position:fixed;inset:env(safe-area-inset-top,0px) 0 calc(74px + env(safe-area-inset-bottom,0px)) 0;margin:0;border-width:0 0 2px;border-radius:0;z-index:5}
 .map.full #m{height:100%}
+
+main{padding-top:10px;padding-bottom:96px}
+#lp{min-height:46px;font-size:1rem}
+.map{margin-top:8px}
+#m{height:clamp(380px,70vh,760px)}
+.zc{gap:4px}
+.zc button{min-width:40px;min-height:36px;padding:0 2px;border-width:1.5px;background:color-mix(in srgb,var(--bg) 88%,transparent);font-size:.7rem}
+.hud{padding:5px 12px 5px 6px;max-width:calc(100% - 64px);border-width:1.5px;border-radius:999px;background:color-mix(in srgb,var(--bg) 90%,transparent);cursor:pointer}
+.hud.open{border-radius:14px}
+.hud .hr{gap:8px}
+#arw{width:30px;height:30px;border-width:1.5px;font-size:1rem}
+.hud .big{font-size:.92rem;line-height:1.2}
+.hud .k{font-size:.72rem;line-height:1.3}
+.hx{display:none;margin-top:6px;padding-top:6px;border-top:1px solid var(--rule)}
+.hud.open .hx{display:block}
+.hint{margin:4px 0 0}
+.leg{margin-top:6px;padding:8px 0 10px;border-top:0}
+.set{margin-bottom:6px}
+.set .chk{margin:8px 0 4px}
+.dock{gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));border-top-width:1px}
+.dock button{min-height:46px;border-width:1.5px;font-size:.9rem}
+.dock #bk{flex:0 0 64px;background:none}
+.dock .ok{flex:1.6}
+.map.full{inset:env(safe-area-inset-top,0px) 0 calc(64px + env(safe-area-inset-bottom,0px)) 0}
 </style>
 </head>
 <body>
 <main>
-<h1>沿線ウォーカー</h1>
-<p class="sub">道路つきの地図に駅をたどるルートを描き、現在地と歩いた軌跡を重ねます。</p>
 <button id="lp" type="button" aria-haspopup="dialog"></button>
-<details class="set"><summary>スタート・ゴール・向きを変える</summary>
-<div class="opts">
-<div><label for="start">スタート駅</label><select id="start"></select></div>
-<div><label for="goal">ゴール駅（行き先）</label><select id="goal"></select></div>
-<button id="rev" type="button">向きを逆にする</button>
-</div></details>
+
 <div class="map" id="mp">
 <div id="m"></div>
-<div class="hud"><div class="hr"><span id="arw" aria-hidden="true">↑</span><div><p class="big" id="nxt"></p><p class="k" id="dist"></p></div></div><p class="k" id="gd"></p><a id="gm" class="gm" target="_blank" rel="noopener">Googleマップで開く</a></div>
+<div class="hud" id="hud" role="button" tabindex="0" aria-expanded="false"><div class="hr"><span id="arw" aria-hidden="true">↑</span><div><p class="big" id="nxt"></p><p class="k" id="dist"></p></div></div><div class="hx"><p class="k" id="gd"></p><a id="gm" class="gm" target="_blank" rel="noopener">Googleマップで開く</a></div></div>
 <div class="zc"><button id="zi" type="button" aria-label="拡大">＋</button><button id="zo" type="button" aria-label="縮小">－</button><button id="zf" type="button" aria-label="路線全体を表示">全体</button><button id="zt" type="button" aria-label="地図の種類を切り替え">淡色</button><button id="zl" type="button" aria-label="現在地へ移動">現在地</button><button id="zr" type="button" aria-label="地図の向きを切り替え">北が上</button><button id="zn" type="button" aria-label="北を上に戻す"><span id="nd">N</span></button><button id="zx" type="button" aria-label="地図を全画面で表示">全画面</button></div>
 </div>
-<div class="ctl"><label class="chk"><input type="checkbox" id="auto" checked>駅に近づいたら進捗を自動更新</label></div>
 <p class="hint" id="gmsg" aria-live="polite"></p>
 <section class="leg" aria-live="polite">
 <p class="k" id="stat"></p>
 <p id="fin" hidden>完走です。おつかれさまでした。</p>
 <div class="bar"><i id="bar"></i></div>
 </section>
+<details class="set"><summary>スタート・ゴール・向きを変える</summary>
+<div class="opts">
+<div><label for="start">スタート駅</label><select id="start"></select></div>
+<div><label for="goal">ゴール駅（行き先）</label><select id="goal"></select></div>
+<button id="rev" type="button">向きを逆にする</button>
+</div><label class="chk"><input type="checkbox" id="auto" checked>駅に近づいたら進捗を自動更新</label></details>
 <ol id="list"></ol>
 <div class="foot"><button id="reset" type="button">進捗を最初に戻す</button><button id="clr" type="button">軌跡を消す</button></div>
 </main>
-<div class="dock"><button id="loc" type="button">現在地を表示する</button><button id="arr" class="ok" type="button">次の駅に着いた</button></div>
+<div class="dock"><button id="loc" type="button">現在地を表示</button><button id="bk" type="button" aria-label="前の駅に戻す">戻す</button><button id="arr" class="ok" type="button">次の駅に着いた</button></div>
 <div class="sheet" id="sh" role="dialog" aria-label="路線を選ぶ" hidden><div class="sh-h"><input id="q" type="search" placeholder="路線名で検索（例：京浜東北、東横）" aria-label="路線名で検索"><button id="qc" type="button">閉じる</button></div><div id="ll"></div></div>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
@@ -823,7 +845,7 @@ const brg=(a,b)=>(Math.atan2((b.lo-a.lo)*MX,(b.la-a.la)*MY)*180/Math.PI+360)%360
 const saveTr=()=>{try{localStorage.setItem('ew3:tr',JSON.stringify(tr))}catch(e){}};
 try{tr=JSON.parse(localStorage.getItem('ew3:tr')||'[]');if(!Array.isArray(tr))tr=[]}catch(e){tr=[]}
 
-const map=L.map('m',{zoomControl:false,rotate:true,touchRotate:true,rotateControl:false,bearing:0}).setView([35.68,139.76],12);
+const map=L.map('m',{zoomControl:false,rotate:true,touchRotate:true,rotateControl:false,bearing:0,zoomAnimation:false,markerZoomAnimation:false,fadeAnimation:false}).setView([35.68,139.76],12);
 const lyr=L.layerGroup().addTo(map);
 const trl=L.polyline([],{color:'#2f7de1',weight:4,opacity:.7}).addTo(map);
 const TL=[['淡色','pale','png'],['標準','std','png'],['写真','seamlessphoto','jpg']];
@@ -874,7 +896,7 @@ function render(){
  $('arr').hidden=end;$('fin').hidden=!end;$('dist').hidden=end;$('gm').hidden=$('gd').hidden=$('arw').hidden=end;
  if(end){$('nxt').textContent=R[S.goal].n+' にゴール'}
  else{
-  $('nxt').textContent='次の駅：'+R[p+1].n;
+  $('nxt').textContent=R[p+1].n;
   const e=Math.min(p+6,S.goal),c=x=>x.la+','+x.lo;
   $('gm').href='https://www.google.com/maps/dir/?api=1&travelmode=walking&origin='+c(R[p])+'&destination='+c(R[e])+(e>p+1?'&waypoints='+R.slice(p+1,e).map(c).join('%7C'):'');
   const a=G||R[p],dn=dist(a,R[p+1]);GB=brg(a,R[p+1]);
@@ -900,7 +922,7 @@ function onPos(pos){
 }
 function onErr(e){
  $('gmsg').textContent=e.code===1?'位置情報が許可されていません。ブラウザの設定で許可してください。':'現在地を取得できません。電波のよい屋外でもう一度試してください。';
- if(e.code===1&&wid!==null){navigator.geolocation.clearWatch(wid);wid=null;$('loc').textContent='現在地を表示する'}
+ if(e.code===1&&wid!==null){navigator.geolocation.clearWatch(wid);wid=null;$('loc').textContent='現在地を表示'}
 }
 
 const REG=['関東','近畿','中部','東北','北海道','中国・四国','九州・沖縄'];
@@ -919,17 +941,17 @@ $('reset').onclick=()=>{S.p=0;save();render()};
 $('clr').onclick=()=>{tr=[];saveTr();draw()};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.p=Math.min(+b.dataset.i,S.goal);save();render()};
 $('loc').onclick=()=>{
- if(wid!==null){navigator.geolocation.clearWatch(wid);wid=null;G=null;follow=false;$('loc').textContent='現在地を表示する';$('gmsg').textContent='';render();return}
+ if(wid!==null){navigator.geolocation.clearWatch(wid);wid=null;G=null;follow=false;$('loc').textContent='現在地を表示';$('gmsg').textContent='';render();return}
  if(!navigator.geolocation){$('gmsg').textContent='このブラウザでは位置情報を使えません。';return}
  $('gmsg').textContent='位置情報を取得しています…';
- follow=true;$('loc').textContent='現在地の表示をやめる';
+ follow=true;$('loc').textContent='現在地を止める';
  wid=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:3000,timeout:30000});
 };
 $('zi').onclick=()=>map.zoomIn();
 $('zo').onclick=()=>map.zoomOut();
 $('zf').onclick=()=>{follow=false;fit()};
 $('zt').onclick=()=>{ti=(ti+1)%TL.length;tile()};
-$('zl').onclick=()=>{if(!G){$('gmsg').textContent='先に「現在地を表示する」を押してください。';return}follow=true;map.setView([G.la,G.lo],Math.max(map.getZoom(),16))};
+$('zl').onclick=()=>{if(!G){$('gmsg').textContent='先に「現在地を表示」を押してください。';return}follow=true;map.setView([G.la,G.lo],Math.max(map.getZoom(),16))};
 function setUp(h){const cur=map.getBearing(),t=(360-h)%360,d=((t-cur+540)%360)-180;if(Math.abs(d)>3)map.setBearing(t)}
 function cH(al,be,ga){if(Math.abs(be)<25&&Math.abs(ga)<25)return(360-al)%360;const r=Math.PI/180,a=al*r,b=be*r,g=ga*r,cA=Math.cos(a),sA=Math.sin(a),sB=Math.sin(b),cG=Math.cos(g),sG=Math.sin(g),x=-cA*sG-sA*sB*cG,y=-sA*sG+cA*sB*cG;let h=Math.atan(x/y);if(y<0)h+=Math.PI;else if(x<0)h+=2*Math.PI;return h/r}
 function onOri(e){let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(e.alpha!=null&&e.beta!=null&&e.gamma!=null)h=cH(e.alpha,e.beta,e.gamma);if(h==null||isNaN(h))return;hd=h;if(hm&&Date.now()-gt>4000)setUp(h)}
@@ -940,6 +962,8 @@ $('zr').onclick=()=>{hm=!hm;$('zr').textContent=hm?'進行方向':'北が上';if
 $('zn').onclick=()=>{hm=false;$('zr').textContent='北が上';map.setBearing(0)};
 $('zx').onclick=()=>{const f=$('mp').classList.toggle('full');document.body.style.overflow=f?'hidden':'';$('zx').textContent=f?'戻す':'全画面';setTimeout(()=>map.invalidateSize(),60)};
 $('goal').onchange=e=>{S.goal=+e.target.value;if(S.p>S.goal)S.p=S.goal;saveG();render();fit()};
+$('hud').onclick=e=>{if(e.target.closest('a'))return;const o=$('hud').classList.toggle('open');$('hud').setAttribute('aria-expanded',o)};
+$('bk').onclick=()=>{S.p=Math.max(S.p-1,0);save();render()};
 map.on('rotate',setArw);
 map.on('dragstart',()=>{follow=false});
 map.on('zoomend',draw);
