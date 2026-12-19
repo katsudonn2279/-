@@ -1,0 +1,26 @@
+{
+ "name": "沿線ウォーカー",
+ "short_name": "沿線ウォーカー",
+ "description": "電車の沿線を駅から駅へ歩くための路線図アプリ",
+ "lang": "ja",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#14202b",
+ "theme_color": "#14202b",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
