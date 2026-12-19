@@ -787,6 +787,12 @@ main{padding-top:10px;padding-bottom:96px}
 .dock #bk{flex:0 0 64px;background:none}
 .dock .ok{flex:1.6}
 .map.full{inset:env(safe-area-inset-top,0px) 0 calc(64px + env(safe-area-inset-bottom,0px)) 0}
+
+.zc button[aria-pressed=true]{background:var(--lc);color:#14202b}
+button.gm{background:none;font-family:inherit;cursor:pointer}
+.rs{margin:4px 0 6px;padding-left:1.3em;font-size:.76rem;line-height:1.5}
+.rs small{color:var(--sub)}
+.hud{max-height:60%;overflow:auto}
 </style>
 </head>
 <body>
@@ -795,8 +801,8 @@ main{padding-top:10px;padding-bottom:96px}
 
 <div class="map" id="mp">
 <div id="m"></div>
-<div class="hud" id="hud" role="button" tabindex="0" aria-expanded="false"><div class="hr"><span id="arw" aria-hidden="true">↑</span><div><p class="big" id="nxt"></p><p class="k" id="dist"></p></div></div><div class="hx"><p class="k" id="gd"></p><a id="gm" class="gm" target="_blank" rel="noopener">Googleマップで開く</a></div></div>
-<div class="zc"><button id="zi" type="button" aria-label="拡大">＋</button><button id="zo" type="button" aria-label="縮小">－</button><button id="zf" type="button" aria-label="路線全体を表示">全体</button><button id="zt" type="button" aria-label="地図の種類を切り替え">淡色</button><button id="zl" type="button" aria-label="現在地へ移動">現在地</button><button id="zr" type="button" aria-label="地図の向きを切り替え">北が上</button><button id="zn" type="button" aria-label="北を上に戻す"><span id="nd">N</span></button><button id="zx" type="button" aria-label="地図を全画面で表示">全画面</button></div>
+<div class="hud" id="hud" role="button" tabindex="0" aria-expanded="false"><div class="hr"><span id="arw" aria-hidden="true">↑</span><div><p class="big" id="nxt"></p><p class="k" id="dist"></p></div></div><div class="hx"><p class="k" id="gd"></p><p class="k" id="rsum"></p><ol class="rs" id="rs"></ol><button id="rr" type="button" class="gm">経路を更新</button> <a id="gm" class="gm" target="_blank" rel="noopener">Googleマップで開く</a></div></div>
+<div class="zc"><button id="zi" type="button" aria-label="拡大">＋</button><button id="zo" type="button" aria-label="縮小">－</button><button id="zf" type="button" aria-label="路線全体を表示">全体</button><button id="zt" type="button" aria-label="地図の種類を切り替え">淡色</button><button id="zl" type="button" aria-label="現在地へ移動">現在地</button><button id="rt" type="button" aria-pressed="false" aria-label="次の駅までの歩く経路を表示">経路</button><button id="zr" type="button" aria-label="地図の向きを切り替え">北が上</button><button id="zn" type="button" aria-label="北を上に戻す"><span id="nd">N</span></button><button id="zx" type="button" aria-label="地図を全画面で表示">全画面</button></div>
 </div>
 <p class="hint" id="gmsg" aria-live="polite"></p>
 <section class="leg" aria-live="polite">
@@ -852,7 +858,7 @@ const TL=[['淡色','pale','png'],['標準','std','png'],['写真','seamlessphot
 function tile(){
  if(tl)map.removeLayer(tl);
  const t=TL[ti];
- tl=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/'+t[1]+'/{z}/{x}/{y}.'+t[2],{maxZoom:20,maxNativeZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>'}).addTo(map);
+ tl=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/'+t[1]+'/{z}/{x}/{y}.'+t[2],{maxZoom:20,maxNativeZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>・経路 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
  tl.bringToBack();$('zt').textContent=t[0];
 }
 
@@ -874,6 +880,11 @@ function draw(){
  const sty=i=>i<S.p?{color:lc,weight:7}:i===S.p?{color:lc,weight:7,dashArray:'2 10'}:{color:'#8a97a3',weight:6};
  for(let i=0;i<n-1;i++)L.polyline([ll[i],ll[i+1]],{color:'#14202b',weight:sty(i).weight+4,opacity:.85,lineCap:'round'}).addTo(lyr);
  for(let i=0;i<n-1;i++)L.polyline([ll[i],ll[i+1]],Object.assign({lineCap:'round',opacity:1},sty(i))).addTo(lyr);
+ if(RT.on&&RT.pts.length>1){
+  L.polyline(RT.pts,{color:'#14202b',weight:9,opacity:.9,lineCap:'round',lineJoin:'round'}).addTo(lyr);
+  L.polyline(RT.pts,{color:'#ff7a00',weight:5,lineCap:'round',lineJoin:'round'}).addTo(lyr);
+  RT.st.forEach(s=>{if(s.maneuver.type!=='depart'&&s.maneuver.type!=='arrive')L.circleMarker([s.maneuver.location[1],s.maneuver.location[0]],{radius:4,color:'#14202b',weight:2,fillColor:'#fff',fillOpacity:1}).addTo(lyr)});
+ }
  R.forEach((s,i)=>{
   if(loop&&i===n-1)return;
   L.circleMarker(ll[i],{radius:i===S.p?10:i===S.goal?9:6,color:'#14202b',weight:3,fillColor:i<=S.p?lc:'#fff',fillOpacity:1}).addTo(lyr);
@@ -904,9 +915,10 @@ function render(){
   const mn=Math.round(rest/80);
   $('dist').textContent=(G?'現在地から ':R[p].n+'から ')+DIR[Math.round(GB/45)%8]+'へ '+fmt(dn);
   $('gd').textContent='ゴール '+R[S.goal].n+' まで '+fmt(rest)+'・約'+(mn>=60?Math.floor(mn/60)+'時間'+(mn%60)+'分':mn+'分')+'・残り'+(S.goal-p)+'駅';
+  if(RT.on&&RT.pts.length){const rr=routeRest();$('dist').textContent='道のり '+fmt(rr)+'・約'+Math.max(1,Math.round(rr/80))+'分'}
  }
  $('list').innerHTML=R.map((x,i)=>'<li class="'+(i<p?'d':i===p?'c':'')+(i===p?' g':'')+'"><button type="button" data-i="'+i+'"><span class="dot"></span><span class="nm">'+esc(x.n)+'</span><small>'+(i===0?'スタート':i===S.goal?'ゴール':'')+'</small></button></li>').join('');
- draw();setArw();
+ routeUI();draw();setArw();
 }
 function setArw(){const b=map.getBearing?map.getBearing():0;$('arw').style.transform='rotate('+(GB+b)+'deg)';$('nd').style.transform='rotate('+b+'deg)'}
 
@@ -962,6 +974,45 @@ $('zr').onclick=()=>{hm=!hm;$('zr').textContent=hm?'進行方向':'北が上';if
 $('zn').onclick=()=>{hm=false;$('zr').textContent='北が上';map.setBearing(0)};
 $('zx').onclick=()=>{const f=$('mp').classList.toggle('full');document.body.style.overflow=f?'hidden':'';$('zx').textContent=f?'戻す':'全画面';setTimeout(()=>map.invalidateSize(),60)};
 $('goal').onchange=e=>{S.goal=+e.target.value;if(S.p>S.goal)S.p=S.goal;saveG();render();fit()};
+let RT={on:false,pts:[],st:[],dist:0,dur:0,p:-1,t:0,ld:false,fromG:false};
+const MOD={left:'左','slight left':'やや左','sharp left':'大きく左',right:'右','slight right':'やや右','sharp right':'大きく右',straight:'まっすぐ',uturn:'Uターン'};
+function stepText(s){const m=s.maneuver,t=m.type,d=MOD[m.modifier]||'',n=s.name?'（'+s.name+'）':'';
+ if(t==='depart')return '出発'+n;
+ if(t==='arrive')return '次の駅に到着';
+ if(t==='turn'||t==='end of road')return d+'に曲がる'+n;
+ if(t==='roundabout'||t==='rotary'||t==='roundabout turn')return '環状交差点を進む'+n;
+ return (d&&d!=='まっすぐ'?d+'方向へ':'')+'進む'+n}
+const pp=q=>({la:q[0],lo:q[1]});
+function nr(p){let bi=0,bd=1e9;RT.pts.forEach((q,i)=>{const d=dist(pp(q),p);if(d<bd){bd=d;bi=i}});return[bi,bd]}
+function routeRest(){if(!G)return RT.dist;const r=nr(G);let s=r[1];for(let k=r[0];k<RT.pts.length-1;k++)s+=dist(pp(RT.pts[k]),pp(RT.pts[k+1]));return s}
+function routeUI(){
+ $('rt').setAttribute('aria-pressed',RT.on);
+ const off=!RT.on||S.p>=S.goal;
+ $('rsum').hidden=$('rs').hidden=$('rr').hidden=off;
+ if(off)return;
+ $('rsum').textContent=RT.ld?'経路を調べています…':RT.pts.length?'歩く経路 '+fmt(RT.dist)+'・約'+Math.max(1,Math.round(RT.dur/60))+'分（'+(RT.fromG?'現在地から':R[S.p].n+'から')+'）':'経路が見つかりません';
+ $('rs').innerHTML=RT.ld?'':RT.st.slice(0,10).map(s=>'<li>'+esc(stepText(s))+'<small> '+fmt(s.distance)+'</small></li>').join('');
+ if(RT.ld)return;
+ if(RT.p!==S.p)getRoute();
+ else if(G&&RT.pts.length&&Date.now()-RT.t>20000&&nr(G)[1]>120)getRoute();
+}
+async function getRoute(){
+ if(R.length<2||S.p>=S.goal)return;
+ const a=G||R[S.p],b=R[S.p+1];
+ if(RT.p!==S.p){RT.pts=[];RT.st=[]}
+ RT.p=S.p;RT.t=Date.now();RT.ld=true;RT.fromG=!!G;routeUI();
+ let to=null;
+ try{
+  const c=new AbortController();to=setTimeout(()=>c.abort(),12000);
+  const r=await fetch('https://routing.openstreetmap.de/routed-foot/route/v1/foot/'+a.lo+','+a.la+';'+b.lo+','+b.la+'?overview=full&geometries=geojson&steps=true',{signal:c.signal});
+  const j=await r.json();const o=j.routes&&j.routes[0];if(!o)throw new Error('none');
+  RT.pts=o.geometry.coordinates.map(x=>[x[1],x[0]]);RT.st=o.legs[0].steps;RT.dist=o.distance;RT.dur=o.duration;
+  $('gmsg').textContent='';
+ }catch(e){RT.pts=[];RT.st=[];$('gmsg').textContent='経路を取得できませんでした。電波を確認するか、「Googleマップで開く」を使ってください。'}
+ clearTimeout(to);RT.ld=false;render();
+}
+$('rt').onclick=()=>{RT.on=!RT.on;if(RT.on){$('hud').classList.add('open');$('hud').setAttribute('aria-expanded',true);RT.p=-1}render()};
+$('rr').onclick=()=>{RT.p=S.p;getRoute()};
 $('hud').onclick=e=>{if(e.target.closest('a'))return;const o=$('hud').classList.toggle('open');$('hud').setAttribute('aria-expanded',o)};
 $('bk').onclick=()=>{S.p=Math.max(S.p-1,0);save();render()};
 map.on('rotate',setArw);
