@@ -793,6 +793,26 @@ button.gm{background:none;font-family:inherit;cursor:pointer}
 .rs{margin:4px 0 6px;padding-left:1.3em;font-size:.76rem;line-height:1.5}
 .rs small{color:var(--sub)}
 .hud{max-height:60%;overflow:auto}
+
+.zc{top:8px;right:8px;gap:6px;max-height:none;overflow:visible}
+.zc>button{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:1.5px solid var(--ink);border-radius:10px;background:color-mix(in srgb,var(--bg) 88%,transparent);font-size:.72rem;font-weight:700;cursor:pointer}
+.zg{display:flex;flex-direction:column;width:40px;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.zg button{height:38px;min-height:38px;min-width:0;width:100%;padding:0;border:0;background:none;font-size:1.1rem;cursor:pointer}
+.zg button+button{border-top:1px solid var(--rule)}
+#zl{font-size:1.2rem}
+.zc button[aria-pressed=true]{background:var(--lc);color:#14202b}
+.zmenu{position:absolute;top:8px;right:56px;z-index:1001;display:flex;flex-direction:column;min-width:176px;border:1.5px solid var(--ink);border-radius:12px;background:var(--bg);overflow:hidden}
+.zmenu button{min-height:44px;padding:0 14px;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;font-size:.88rem;cursor:pointer}
+.zmenu button:last-child{border-bottom:0}
+#m.dk .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88)}
+#m.dk{background:#1b232b}
+.stl{background:var(--fld);color:var(--ink);border-color:var(--ink)}
+.stl.nx{background:var(--lc);color:#14202b}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--bg) 80%,transparent)!important;color:var(--sub)!important}
+.leaflet-control-attribution a{color:var(--sub)!important}
+.dock #loc{flex:1.2;padding:0 6px;font-size:.82rem;white-space:nowrap}
+.dock #bk{flex:0 0 56px}
+.dock .ok{flex:1.4}
 </style>
 </head>
 <body>
@@ -802,7 +822,8 @@ button.gm{background:none;font-family:inherit;cursor:pointer}
 <div class="map" id="mp">
 <div id="m"></div>
 <div class="hud" id="hud" role="button" tabindex="0" aria-expanded="false"><div class="hr"><span id="arw" aria-hidden="true">↑</span><div><p class="big" id="nxt"></p><p class="k" id="dist"></p></div></div><div class="hx"><p class="k" id="gd"></p><p class="k" id="rsum"></p><ol class="rs" id="rs"></ol><button id="rr" type="button" class="gm">経路を更新</button> <a id="gm" class="gm" target="_blank" rel="noopener">Googleマップで開く</a></div></div>
-<div class="zc"><button id="zi" type="button" aria-label="拡大">＋</button><button id="zo" type="button" aria-label="縮小">－</button><button id="zf" type="button" aria-label="路線全体を表示">全体</button><button id="zt" type="button" aria-label="地図の種類を切り替え">淡色</button><button id="zl" type="button" aria-label="現在地へ移動">現在地</button><button id="rt" type="button" aria-pressed="false" aria-label="次の駅までの歩く経路を表示">経路</button><button id="zr" type="button" aria-label="地図の向きを切り替え">北が上</button><button id="zn" type="button" aria-label="北を上に戻す"><span id="nd">N</span></button><button id="zx" type="button" aria-label="地図を全画面で表示">全画面</button></div>
+<div class="zc"><div class="zg"><button id="zi" type="button" aria-label="拡大">＋</button><button id="zo" type="button" aria-label="縮小">－</button></div><button id="zl" type="button" aria-label="現在地へ移動">◎</button><button id="rt" type="button" aria-pressed="false" aria-label="次の駅までの歩く経路を表示">経路</button><button id="zm" type="button" aria-expanded="false" aria-haspopup="true" aria-label="その他の操作">⋯</button></div>
+<div class="zmenu" id="zmenu" hidden><button id="zf" type="button">路線全体を表示</button><button id="zt" type="button">地図：淡色</button><button id="zr" type="button">向き：北が上</button><button id="zn" type="button"><span id="nd">N</span> 北を上に戻す</button><button id="zd" type="button">表示：自動</button><button id="zx" type="button">全画面表示</button></div>
 </div>
 <p class="hint" id="gmsg" aria-live="polite"></p>
 <section class="leg" aria-live="polite">
@@ -859,7 +880,7 @@ function tile(){
  if(tl)map.removeLayer(tl);
  const t=TL[ti];
  tl=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/'+t[1]+'/{z}/{x}/{y}.'+t[2],{maxZoom:20,maxNativeZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>・経路 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
- tl.bringToBack();$('zt').textContent=t[0];
+ tl.bringToBack();$('zt').textContent='地図：'+t[0];applyTheme();
 }
 
 function build(){
@@ -970,9 +991,9 @@ function onOri(e){let h=null;if(typeof e.webkitCompassHeading==='number')h=e.web
 function oriStart(){if(oriOn)return;oriOn=true;
  const go=()=>window.addEventListener('ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation',onOri,true);
  if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')go()}).catch(()=>{});else go()}
-$('zr').onclick=()=>{hm=!hm;$('zr').textContent=hm?'進行方向':'北が上';if(hm){oriStart();$('gmsg').textContent='向きを取得しています。スマホを持って歩くと地図が回ります。';if(hd!=null)setUp(hd)}else map.setBearing(0)};
-$('zn').onclick=()=>{hm=false;$('zr').textContent='北が上';map.setBearing(0)};
-$('zx').onclick=()=>{const f=$('mp').classList.toggle('full');document.body.style.overflow=f?'hidden':'';$('zx').textContent=f?'戻す':'全画面';setTimeout(()=>map.invalidateSize(),60)};
+$('zr').onclick=()=>{hm=!hm;$('zr').textContent='向き：'+(hm?'進行方向':'北が上');if(hm){oriStart();$('gmsg').textContent='向きを取得しています。スマホを持って歩くと地図が回ります。';if(hd!=null)setUp(hd)}else map.setBearing(0)};
+$('zn').onclick=()=>{hm=false;$('zr').textContent='向き：北が上';map.setBearing(0)};
+$('zx').onclick=()=>{const f=$('mp').classList.toggle('full');document.body.style.overflow=f?'hidden':'';$('zx').textContent=f?'全画面を終了':'全画面表示';setTimeout(()=>map.invalidateSize(),60)};
 $('goal').onchange=e=>{S.goal=+e.target.value;if(S.p>S.goal)S.p=S.goal;saveG();render();fit()};
 let RT={on:false,pts:[],st:[],dist:0,dur:0,p:-1,t:0,ld:false,fromG:false};
 const MOD={left:'左','slight left':'やや左','sharp left':'大きく左',right:'右','slight right':'やや右','sharp right':'大きく右',straight:'まっすぐ',uturn:'Uターン'};
@@ -1013,6 +1034,23 @@ async function getRoute(){
 }
 $('rt').onclick=()=>{RT.on=!RT.on;if(RT.on){$('hud').classList.add('open');$('hud').setAttribute('aria-expanded',true);RT.p=-1}render()};
 $('rr').onclick=()=>{RT.p=S.p;getRoute()};
+const TH=['auto','dark','light'],THN={auto:'自動',dark:'ダーク',light:'ライト'};
+let th='auto';try{th=localStorage.getItem('ew3:th')||'auto'}catch(e){}
+if(!THN[th])th='auto';
+const mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+function applyTheme(){
+ const de=document.documentElement;
+ if(th==='auto')de.removeAttribute('data-theme');else de.setAttribute('data-theme',th);
+ const dk=th==='dark'||(th==='auto'&&!!mq&&mq.matches);
+ $('m').classList.toggle('dk',dk&&ti!==2);
+ $('zd').textContent='表示：'+THN[th];
+}
+$('zd').onclick=()=>{th=TH[(TH.indexOf(th)+1)%3];try{localStorage.setItem('ew3:th',th)}catch(e){}applyTheme()};
+if(mq&&mq.addEventListener)mq.addEventListener('change',applyTheme);
+function menu(o){$('zmenu').hidden=!o;$('zm').setAttribute('aria-expanded',o)}
+$('zm').onclick=()=>menu($('zmenu').hidden);
+$('zmenu').addEventListener('click',()=>setTimeout(()=>menu(false),0));
+map.on('click',()=>menu(false));
 $('hud').onclick=e=>{if(e.target.closest('a'))return;const o=$('hud').classList.toggle('open');$('hud').setAttribute('aria-expanded',o)};
 $('bk').onclick=()=>{S.p=Math.max(S.p-1,0);save();render()};
 map.on('rotate',setArw);
