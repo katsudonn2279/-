@@ -931,6 +931,48 @@ li button:active{transform:scale(.97)}
 .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .map.full{inset:env(safe-area-inset-top,0px) 0 calc(92px + env(safe-area-inset-bottom,0px)) 0}
+
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));z-index:60;max-width:88vw;padding:10px 20px;border-radius:999px;border:1px solid var(--glb);background-color:var(--gl);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:var(--gls);color:var(--ink);font-size:.9rem;font-weight:600;text-align:center;opacity:0;pointer-events:none;transform:translate(-50%,-30px);transition:transform .5s var(--spring),opacity .3s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.dlg{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dbox{width:min(86vw,360px);padding:24px 22px 20px;border-radius:30px;border:1px solid var(--glb);background-color:color-mix(in srgb,var(--bg) 84%,transparent);box-shadow:var(--gls);animation:pop .5s var(--spring)}
+.dbox p{margin:0;font-size:1rem;line-height:1.6}
+.dbtn{display:flex;gap:10px;margin-top:20px}
+.dbtn button{flex:1;min-height:48px;border:1px solid var(--glb);border-radius:24px;background-color:var(--gl);color:var(--ink);font-weight:700}
+.dbtn #dyes{background-color:color-mix(in srgb,var(--lc) 62%,transparent);color:#14202b}
+.tabs{display:flex;flex:1;gap:6px}
+.tabs button,#rc0,.bk2,.hi,.acts button{border:1px solid var(--glb);border-radius:20px;background-color:var(--gl);color:var(--ink);font-weight:600}
+.tabs button{flex:1;min-height:44px}
+.tabs button[aria-pressed=true]{background-color:color-mix(in srgb,var(--lc) 60%,transparent);color:#14202b}
+#rc0{min-width:72px;margin-left:8px}
+#rb{flex:1;overflow:auto;padding-bottom:24px}
+.cv{padding:16px 4px;border-bottom:1px solid var(--glb)}
+.cvh{display:flex;align-items:center;gap:8px}
+.cvh i{flex:none;width:12px;height:12px;border-radius:50%}
+.cvh span{margin-left:auto;color:var(--sub);font-size:.85rem}
+.cvh em{padding:2px 9px;border-radius:999px;background:#ffd400;color:#14202b;font-size:.72rem;font-style:normal;font-weight:800}
+.cvb{height:8px;margin-top:10px;border-radius:4px;background:var(--rail);overflow:hidden}
+.cvb u{display:block;height:100%;border-radius:4px;transition:width .9s var(--spring)}
+.hi{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;margin-bottom:10px;padding:14px 16px;text-align:left}
+.hi span{color:var(--sub);font-size:.8rem;font-weight:400}
+.bk2{min-height:40px;margin-bottom:6px;padding:0 14px}
+.rt{margin:10px 0 0;font-size:1.3rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stats div{padding:16px 6px;border:1px solid var(--glb);border-radius:20px;background-color:var(--gl);text-align:center}
+.stats b{display:block;font-size:1.2rem}
+.stats span{color:var(--sub);font-size:.72rem}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.acts button{min-height:54px}
+.spb{position:absolute;left:8px;right:64px;bottom:30px;z-index:1000;padding:8px;border:1px solid var(--glb);border-radius:20px;background-color:var(--gl);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:var(--gls)}
+.spr{display:flex;flex-wrap:wrap;gap:6px}
+.spr button{min-height:34px;padding:0 12px;border:1px solid var(--glb);border-radius:17px;background-color:var(--gl);color:var(--ink);font-size:.78rem;font-weight:700}
+.spr button[aria-pressed=true]{background-color:color-mix(in srgb,var(--lc) 60%,transparent);color:#14202b}
+.spb .k{margin:6px 2px 0;font-size:.74rem}
+.sp{display:grid;place-items:center;width:28px;height:28px;border:2px solid #fff;border-radius:50%;color:#fff;font:700 11px/1 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.sp-cv{background:#2f7de1}.sp-wc{background:#2faa5a}.sp-rest{background:#f08a24}
+.leaflet-popup-content-wrapper{border-radius:16px;background:var(--bg);color:var(--ink)}
+.leaflet-popup-tip{background:var(--bg)}
+#cvl{margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -941,11 +983,12 @@ li button:active{transform:scale(.97)}
 <div id="m"></div>
 <div class="hud" id="hud" role="button" tabindex="0" aria-expanded="false"><div class="hr"><span id="arw" aria-hidden="true">↑</span><div><p class="big" id="nxt"></p><p class="k" id="dist"></p></div></div><div class="hx"><p class="k" id="gd"></p><p class="k" id="rsum"></p><ol class="rs" id="rs"></ol><div class="hb"><button id="rr" type="button" class="gm">経路を更新</button><a id="gm" class="gm" target="_blank" rel="noopener">Googleマップで開く</a></div></div></div>
 <div class="zc"><div class="zg"><button id="zi" type="button" aria-label="拡大">＋</button><button id="zo" type="button" aria-label="縮小">－</button></div><button id="zl" type="button" aria-label="現在地へ移動">◎</button><button id="rt" type="button" aria-pressed="false" aria-label="次の駅までの歩く経路を表示">経路</button><button id="zm" type="button" aria-expanded="false" aria-haspopup="true" aria-label="その他の操作">⋯</button></div>
-<div class="zmenu" id="zmenu" hidden><button id="zf" type="button">路線全体を表示</button><button id="zt" type="button">地図：淡色</button><button id="zr" type="button">向き：北が上</button><button id="zn" type="button"><span id="nd">N</span> 北を上に戻す</button><button id="zd" type="button">表示：自動</button><button id="zx" type="button">全画面表示</button></div>
+<div class="zmenu" id="zmenu" hidden><button id="zf" type="button">路線全体を表示</button><button id="zt" type="button">地図：淡色</button><button id="zr" type="button">向き：北が上</button><button id="zn" type="button"><span id="nd">N</span> 北を上に戻す</button><button id="zd" type="button">表示：自動</button><button id="zs" type="button">周辺スポット：オフ</button><button id="zk" type="button">記録・制覇</button><button id="zx" type="button">全画面表示</button></div>
+<div class="spb" id="spb" hidden><div class="spr"><button type="button" data-f="cv" aria-pressed="true">コンビニ</button><button type="button" data-f="wc" aria-pressed="true">トイレ</button><button type="button" data-f="rest" aria-pressed="true">休憩</button><button type="button" id="spmode">次の駅周辺</button><button type="button" id="spr">更新</button></div><p class="k" id="spm"></p></div>
 </div>
 <p class="hint" id="gmsg" aria-live="polite"></p>
 <section class="leg" aria-live="polite">
-<p class="k" id="stat"></p>
+<p class="k" id="stat"></p><p class="k" id="cvl"></p>
 <p id="fin" hidden>完走です。おつかれさまでした。</p>
 <div class="bar"><i id="bar"></i></div>
 </section>
@@ -954,12 +997,15 @@ li button:active{transform:scale(.97)}
 <div><label for="start">スタート駅</label><select id="start"></select></div>
 <div><label for="goal">ゴール駅（行き先）</label><select id="goal"></select></div>
 <button id="rev" type="button">向きを逆にする</button>
-</div><label class="chk"><input type="checkbox" id="auto" checked>駅に近づいたら進捗を自動更新</label></details>
+</div><label class="chk"><input type="checkbox" id="auto" checked>駅に近づいたら進捗を自動更新</label><label class="chk"><input type="checkbox" id="wl">歩行中は画面を点けたままにする</label></details>
 <ol id="list"></ol>
 <div class="foot"><button id="reset" type="button">進捗を最初に戻す</button><button id="clr" type="button">軌跡を消す</button><button id="upd" type="button">最新版に更新</button></div>
-<p class="hint" id="ver" style="text-align:center">バージョン v11</p>
+<p class="hint" id="ver" style="text-align:center">バージョン v12</p>
 </main>
 <div class="dock"><button id="loc" type="button">開始</button><button id="bk" type="button" aria-label="前の駅に戻す">戻す</button><button id="arr" class="ok" type="button">次の駅に着いた</button></div>
+<div class="sheet" id="rec" role="dialog" aria-label="記録と制覇" hidden><div class="sh-h"><div class="tabs"><button type="button" id="tc" aria-pressed="true">制覇</button><button type="button" id="th" aria-pressed="false">履歴</button></div><button type="button" id="rc0">閉じる</button></div><div id="rb"></div></div>
+<div class="dlg" id="dlg" role="alertdialog" hidden><div class="dbox"><p id="dt"></p><div class="dbtn"><button type="button" id="dno">続ける</button><button type="button" id="dyes">終了して保存</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
 <div class="sheet" id="sh" role="dialog" aria-label="路線を選ぶ" hidden><div class="sh-h"><input id="q" type="search" placeholder="路線名で検索（例：京浜東北、東横）" aria-label="路線名で検索"><button id="qc" type="button">閉じる</button></div><div id="ll"></div></div>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
@@ -1039,7 +1085,7 @@ function draw(){
 }
 
 function render(){
- const n=R.length,p=Math.min(S.p,S.goal),end=p>=S.goal;
+ const n=R.length,p=Math.min(S.p,S.goal),end=p>=S.goal;trackProgress(p);
  document.documentElement.style.setProperty('--lc',D[S.line].c);
  $('lp').innerHTML='<i style="background:'+D[S.line].c+'"></i>'+esc(D[S.line].n)+'<small>路線を変える</small>';
  $('rev').textContent='向き：'+R[0].n+' → '+R[1].n+'（タップで逆向き）';
@@ -1064,7 +1110,7 @@ function render(){
 function setArw(){const b=map.getBearing?map.getBearing():0;$('arw').style.transform='rotate('+(GB+b)+'deg)';$('nd').style.transform='rotate('+b+'deg)'}
 
 function onPos(pos){
- const c=pos.coords;G={la:c.latitude,lo:c.longitude,acc:c.accuracy||30};
+ const c=pos.coords;G={la:c.latitude,lo:c.longitude,acc:c.accuracy||30};sesPoint(G,pos.timestamp);
  const l=tr[tr.length-1];
  if(!l||dist({la:l[0],lo:l[1]},G)>8){tr.push([+G.la.toFixed(5),+G.lo.toFixed(5)]);if(tr.length>1500)tr.shift();if(tr.length%5===0)saveTr()}
  if($('auto').checked){let j=-1;for(let i=S.p+1;i<=Math.min(S.goal,S.p+3);i++)if(dist(G,R[i])<Math.min(200,Math.max(80,G.acc)))j=i;if(j>0){S.p=j;save()}}
@@ -1081,7 +1127,7 @@ function onErr(e){
 const REG=['関東','近畿','中部','東北','北海道','中国・四国','九州・沖縄'];
 function lineList(){const t=$('q').value.trim();let o='';
  for(const g of REG){const ks=Object.keys(D).filter(k=>D[k].r===g&&(!t||D[k].n.includes(t)));if(!ks.length)continue;
-  o+='<h3>'+g+'</h3>'+ks.map(k=>'<button type="button" class="ln" data-k="'+k+'"><i style="background:'+D[k].c+'"></i>'+esc(D[k].n)+'<small>'+D[k].s.split(' ').length+'駅</small></button>').join('')}
+  o+='<h3>'+g+'</h3>'+ks.map(k=>'<button type="button" class="ln" data-k="'+k+'"><i style="background:'+D[k].c+'"></i>'+esc(D[k].n)+'<small>'+(covOf(k)?covOf(k)+' / ':'')+tot(k)+'駅'+(covOf(k)>=tot(k)?' 完歩':'')+'</small></button>').join('')}
  $('ll').innerHTML=o||'<p class="hint">該当する路線がありません</p>'}
 $('lp').onclick=()=>{$('sh').hidden=false;lineList();$('q').focus()};
 $('qc').onclick=()=>{$('sh').hidden=true};
@@ -1089,16 +1135,16 @@ $('q').oninput=lineList;
 $('ll').onclick=e=>{const b=e.target.closest('.ln');if(!b)return;S.line=b.dataset.k;S.rev=false;S.start=0;follow=false;$('sh').hidden=true;build()};
 $('start').onchange=e=>{S.start=+e.target.value;build()};
 $('rev').onclick=()=>{const nm=(base()[S.start]||{}).n;S.rev=!S.rev;S.start=Math.max(0,base().findIndex(x=>x.n===nm));build()};
-$('arr').onclick=()=>{S.p=Math.min(S.p+1,S.goal);save();render()};
+$('arr').onclick=()=>{hap(15);S.p=Math.min(S.p+1,S.goal);save();render()};
 $('reset').onclick=()=>{S.p=0;save();render()};
 $('clr').onclick=()=>{tr=[];saveTr();draw()};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.p=Math.min(+b.dataset.i,S.goal);save();render()};
 $('loc').onclick=()=>{
- if(wid!==null){delete $('loc').dataset.run;T0=0;if(NA)NA.stopTracking();navigator.geolocation.clearWatch(wid);wid=null;G=null;follow=false;$('loc').textContent='開始';$('gmsg').textContent='';render();return}
+ if(wid!==null){delete $('loc').dataset.run;if(!window.__eo){askEnd();return}window.__eo=0;endSession();T0=0;if(NA)NA.stopTracking();navigator.geolocation.clearWatch(wid);wid=null;G=null;follow=false;setTimeout(wake,300);$('loc').textContent='開始';$('gmsg').textContent='';render();return}
  if(!navigator.geolocation){$('gmsg').textContent='このブラウザでは位置情報を使えません。';return}
  $('gmsg').textContent='位置情報を取得しています…';
  follow=true;$('loc').textContent='終了';
- $('loc').dataset.run=1;T0=Date.now();$('hud').classList.add('open');$('hud').setAttribute('aria-expanded',true);if(NA)NA.startTracking();wid=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:3000,timeout:30000});
+ $('loc').dataset.run=1;startSession();T0=Date.now();$('hud').classList.add('open');$('hud').setAttribute('aria-expanded',true);if(NA)NA.startTracking();wid=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:3000,timeout:30000});
 };
 $('zi').onclick=()=>map.zoomIn();
 $('zo').onclick=()=>map.zoomOut();
@@ -1187,19 +1233,209 @@ window.syncNative=function(){
  try{
   const j=JSON.parse(NA.getState());
   if(j.p>S.p&&j.p<=S.goal){S.p=j.p;save()}
-  (j.trail||[]).forEach(q=>tr.push(q));
+  (j.trail||[]).forEach(q=>{tr.push(q);sesPush(q[0],q[1],q[2])});
   if(tr.length>1500)tr.splice(0,tr.length-1500);
   saveTr();render();
  }catch(e){}
 };
 if(NA){let v='旧版';try{if(typeof NA.version==='function')v=NA.version()}catch(e){}$('ver').textContent+='（アプリ '+v+'）'}
+const ls={g(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let COV=ls.g('ew3:cov',{}),LOGS=ls.g('ew3:logs',[]),SES=ls.g('ew3:ses',null),tab='c',cur=null,WL=null;
+const TOT={};
+function tot(k){return TOT[k]||(TOT[k]=new Set(D[k].s.split(' ').map(x=>x.split(',')[0])).size)}
+function covOf(k){return Object.keys(COV[k]||{}).length}
+function hap(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
+{const sv=ls.g('ew3:st',null);if(sv&&D[sv.line]){S.line=sv.line;S.rev=!!sv.rev;S.start=sv.start|0}
+ $('wl').checked=!!ls.g('ew3:wl',0);$('auto').checked=ls.g('ew3:au',1)!==0}
+$('wl').onchange=()=>{ls.s('ew3:wl',$('wl').checked?1:0);wake()};
+$('auto').onchange=()=>ls.s('ew3:au',$('auto').checked?1:0);
+async function wake(){try{
+ if($('wl').checked&&wid!==null&&navigator.wakeLock&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}
+ else if((!$('wl').checked||wid===null)&&WL){await WL.release();WL=null}
+}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();if(NA&&SES)window.syncNative()}});
+setInterval(()=>{if(NA&&SES&&!document.hidden)window.syncNative()},15000);
+function markCov(p){
+ const c=COV[S.line]||(COV[S.line]={});let ch=false;
+ const n=R.length-(D[S.line].loop?1:0);
+ for(let i=0;i<=p&&i<n;i++)if(!c[R[i].n]){c[R[i].n]=1;ch=true}
+ if(ch)ls.s('ew3:cov',COV);
+}
+function trackProgress(p){
+ markCov(p);
+ const c=covOf(S.line),t=tot(S.line);
+ $('cvl').textContent='この路線の制覇：'+c+' / '+t+'駅（'+Math.round(c/t*100)+'%）'+(c>=t?'　完歩':'');
+ ls.s('ew3:st',{line:S.line,rev:S.rev,start:S.start});
+ if(SP.on)spLoad(false);
+}
+function startSession(){
+ SES={id:Date.now(),line:S.line,ln:D[S.line].n,start:Date.now(),p0:S.p,pts:[],dist:0};
+ ls.s('ew3:ses',SES);hap(25);toast('開始：'+R[S.p].n+' から');setTimeout(wake,300);
+}
+function sesPush(la,lo,t){
+ if(!SES)return;
+ const l=SES.pts[SES.pts.length-1],g={la:la,lo:lo};
+ if(l){const d=dist({la:l[0],lo:l[1]},g);if(d<8)return;SES.dist+=d}
+ SES.pts.push([+(+la).toFixed(5),+(+lo).toFixed(5),t>0?Math.round(t):Date.now()]);
+ if(SES.pts.length>6000)SES.pts.shift();
+ if(SES.pts.length%10===0)ls.s('ew3:ses',SES);
+}
+function sesPoint(g,t){if(!NA)sesPush(g.la,g.lo,t)}
+function askEnd(){
+ if(NA)window.syncNative();
+ const m=SES?Math.round((Date.now()-SES.start)/60000):0;
+ $('dt').textContent='歩いた距離 '+fmt(SES?SES.dist:0)+'・'+fmMin(m)+'。ここで終了して、記録を保存しますか？';
+ $('dlg').hidden=false;
+}
+$('dno').onclick=()=>{$('dlg').hidden=true};
+$('dyes').onclick=()=>{$('dlg').hidden=true;window.__eo=1;$('loc').click()};
+function endSession(){
+ if(!SES)return;
+ if(NA)window.syncNative();
+ const e=Date.now(),s=SES,st=[];
+ for(let i=Math.min(s.p0,S.p);i<=S.p&&i<R.length;i++)st.push([R[i].n,R[i].la,R[i].lo]);
+ const rec={id:s.id,start:s.start,end:e,line:s.line,ln:s.ln,dur:Math.max(1,Math.round((e-s.start)/60000)),dist:s.dist,from:st.length?st[0][0]:'',to:st.length?st[st.length-1][0]:'',st:st,n:s.pts.length};
+ ls.s('ew3:trk:'+s.id,s.pts);
+ LOGS.unshift(rec);
+ while(LOGS.length>100){const o=LOGS.pop();try{localStorage.removeItem('ew3:trk:'+o.id)}catch(x){}}
+ ls.s('ew3:logs',LOGS);SES=null;try{localStorage.removeItem('ew3:ses')}catch(x){}
+ hap([30,60,30]);toast('記録しました');
+ setTimeout(()=>openRec(rec.id),500);
+}
+function resume(){
+ if(!SES)return;
+ if(NA&&NA.isTracking&&!NA.isTracking()){endSession();return}
+ T0=SES.start;$('loc').textContent='終了';follow=true;
+ if(navigator.geolocation&&wid===null)wid=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:3000,timeout:30000});
+ setTimeout(wake,300);
+}
+function fmDate(t){const d=new Date(t),z=n=>('0'+n).slice(-2);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+z(d.getHours())+':'+z(d.getMinutes())}
+function openRec(id){$('rec').hidden=false;if(id){tab='h';cur=id;showRec(id)}else renderRec()}
+function renderRec(){
+ $('tc').setAttribute('aria-pressed',tab==='c');$('th').setAttribute('aria-pressed',tab==='h');
+ if(tab==='c'){
+  const ids=Object.keys(COV).filter(k=>D[k]&&covOf(k)>0).sort((a,b)=>covOf(b)/tot(b)-covOf(a)/tot(a));
+  if(!ids.includes(S.line))ids.unshift(S.line);
+  $('rb').innerHTML=ids.map(k=>{const c=covOf(k),t=tot(k);return '<div class="cv"><div class="cvh"><i style="background:'+D[k].c+'"></i><b>'+esc(D[k].n)+'</b>'+(c>=t?'<em>完歩</em>':'')+'<span>'+c+' / '+t+'駅</span></div><div class="cvb"><u style="width:'+Math.round(c/t*100)+'%;background:'+D[k].c+'"></u></div></div>'}).join('');
+ }else{
+  $('rb').innerHTML=LOGS.map(r=>'<button type="button" class="hi" data-id="'+r.id+'"><b>'+esc(r.ln)+'</b><span>'+fmDate(r.start)+'</span><span>'+esc(r.from)+' → '+esc(r.to)+'・'+fmt(r.dist)+'・'+fmMin(r.dur)+'</span></button>').join('')||'<p class="hint">まだ歩いた記録がありません。「開始」から「終了」までが1回の記録になります。</p>';
+ }
+}
+function showRec(id){
+ const r=LOGS.find(x=>x.id==id);if(!r){renderRec();return}
+ cur=id;
+ $('rb').innerHTML='<button type="button" class="bk2" id="rbk">‹ 履歴へ戻る</button><h3 class="rt">'+esc(r.ln)+'</h3><p class="k">'+fmDate(r.start)+'</p><div class="stats"><div><b>'+fmt(r.dist)+'</b><span>距離</span></div><div><b>'+fmMin(r.dur)+'</b><span>時間</span></div><div><b>'+r.st.length+'</b><span>通った駅</span></div></div><p class="k">'+esc(r.from)+' → '+esc(r.to)+'</p><div class="acts"><button type="button" data-a="gs">GPXを共有</button><button type="button" data-a="gv">GPXを保存</button><button type="button" data-a="is">画像を共有</button><button type="button" data-a="iv">画像を保存</button></div>';
+}
+$('tc').onclick=()=>{tab='c';renderRec()};
+$('th').onclick=()=>{tab='h';renderRec()};
+$('rc0').onclick=()=>{$('rec').hidden=true};
+$('zk').onclick=()=>{tab='c';openRec()};
+$('rb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('hi'))showRec(b.dataset.id);else if(b.id==='rbk'){tab='h';renderRec()}else if(b.dataset.a)act(b.dataset.a,cur)};
+function gpx(r){
+ const x=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),pts=ls.g('ew3:trk:'+r.id,[]);
+ let o='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="沿線ウォーカー" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>'+x(r.ln+' '+fmDate(r.start))+'</name></metadata>\n';
+ r.st.forEach(s=>{o+='<wpt lat="'+s[1]+'" lon="'+s[2]+'"><name>'+x(s[0])+'</name></wpt>\n'});
+ o+='<trk><name>'+x(r.ln)+'</name><trkseg>\n';
+ pts.forEach(p=>{o+='<trkpt lat="'+p[0]+'" lon="'+p[1]+'">'+(p[2]>0?'<time>'+new Date(p[2]).toISOString()+'</time>':'')+'</trkpt>\n'});
+ return o+'</trkseg></trk></gpx>';
+}
+function card(r){
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const lc=D[r.line]?D[r.line].c:'#9acd32';
+ let gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#14202b');gr.addColorStop(1,'#0b1015');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ gr=g.createRadialGradient(160,0,0,160,0,760);gr.addColorStop(0,lc+'99');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.fillStyle='#fff';g.font='bold 66px sans-serif';g.fillText(r.ln,60,130);
+ g.fillStyle='#b0bac3';g.font='34px sans-serif';g.fillText(fmDate(r.start),60,188);
+ g.fillStyle='rgba(255,255,255,.07)';g.fillRect(60,250,960,600);g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=2;g.strokeRect(60,250,960,600);
+ const pts=ls.g('ew3:trk:'+r.id,[]).map(p=>[p[0],p[1]]),sts=r.st.map(s=>[s[1],s[2]]),all=pts.concat(sts);
+ if(all.length){
+  const X=p=>(p[1]-139.77)*90400,Y=p=>-(p[0]-35.67)*111000;
+  let x0=1e18,x1=-1e18,y0=1e18,y1=-1e18;
+  all.forEach(p=>{x0=Math.min(x0,X(p));x1=Math.max(x1,X(p));y0=Math.min(y0,Y(p));y1=Math.max(y1,Y(p))});
+  const pad=70,sc=Math.min((960-2*pad)/Math.max(x1-x0,1),(600-2*pad)/Math.max(y1-y0,1)),ox=60+(960-(x1-x0)*sc)/2,oy=250+(600-(y1-y0)*sc)/2;
+  const P=p=>[ox+(X(p)-x0)*sc,oy+(Y(p)-y0)*sc];
+  const path=a=>{a.forEach((p,i)=>{const q=P(p);i?g.lineTo(q[0],q[1]):(g.beginPath(),g.moveTo(q[0],q[1]))});g.stroke()};
+  g.lineCap='round';g.lineJoin='round';
+  g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=8;path(sts);
+  g.strokeStyle=lc;g.lineWidth=10;path(pts.length>1?pts:sts);
+  sts.forEach(p=>{const q=P(p);g.fillStyle='#fff';g.beginPath();g.arc(q[0],q[1],11,0,7);g.fill();g.fillStyle='#14202b';g.beginPath();g.arc(q[0],q[1],6,0,7);g.fill()});
+  const a=P(sts.length?sts[0]:all[0]),b=P(sts.length?sts[sts.length-1]:all[all.length-1]);
+  g.fillStyle='#fff';g.beginPath();g.arc(a[0],a[1],18,0,7);g.fill();g.fillStyle=lc;g.beginPath();g.arc(b[0],b[1],18,0,7);g.fill();
+ }
+ g.textAlign='center';
+ [[fmt(r.dist),'距離'],[fmMin(r.dur),'時間'],[String(r.st.length),'通った駅']].forEach((s,i)=>{const x=60+160+i*320;g.fillStyle='#fff';g.font='bold 76px sans-serif';g.fillText(s[0],x,980);g.fillStyle='#b0bac3';g.font='34px sans-serif';g.fillText(s[1],x,1030)});
+ g.fillStyle='#fff';g.font='bold 48px sans-serif';g.fillText(r.from+' → '+r.to,W/2,1140);
+ g.fillStyle='#7d8a96';g.font='32px sans-serif';g.fillText('沿線ウォーカー',W/2,1290);
+ return c;
+}
+function b64txt(s){return btoa(unescape(encodeURIComponent(s)))}
+async function out(name,mime,b64,share){
+ if(NA&&NA.shareFile){share?NA.shareFile(name,mime,b64):NA.saveFile(name,mime,b64);return}
+ const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ const f=new File([u],name,{type:mime});
+ if(share&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('保存しました');
+}
+function act(a,id){
+ const r=LOGS.find(x=>x.id==id);if(!r)return;
+ const base=r.ln+'_'+new Date(r.start).toISOString().slice(0,10);
+ if(a==='gs'||a==='gv')out(base+'.gpx','application/gpx+xml',b64txt(gpx(r)),a==='gs');
+ else out(base+'.png','image/png',card(r).toDataURL('image/png').split(',')[1],a==='is');
+}
+const SP={on:false,f:{cv:1,wc:1,rest:1},items:[],lay:L.layerGroup().addTo(map),mode:'next',key:''};
+const SPL={cv:'コ',wc:'WC',rest:'休'},SPN={cv:'コンビニ',wc:'トイレ',rest:'休憩'};
+async function spLoad(force){
+ if(!SP.on||R.length<2)return;
+ let c;
+ if(SP.mode==='here'&&G)c={la:G.la,lo:G.lo,r:700,k:G.la.toFixed(2)+','+G.lo.toFixed(2)};
+ else{const t=R[Math.min(S.p+1,R.length-1)];c={la:t.la,lo:t.lo,r:500,k:t.la.toFixed(3)+','+t.lo.toFixed(3)}}
+ const key=SP.mode+c.k;
+ if(!force&&key===SP.key)return;
+ SP.key=key;$('spm').textContent='周辺を探しています…';
+ const a='(around:'+c.r+','+c.la+','+c.lo+')';
+ const q='[out:json][timeout:20];(node'+a+'["shop"="convenience"];node'+a+'["amenity"="toilets"];way'+a+'["amenity"="toilets"];node'+a+'["amenity"~"^(cafe|bench)$"];node'+a+'["leisure"="park"];way'+a+'["leisure"="park"];);out center 120;';
+ let data=null;
+ for(const u of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+  try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q)});if(!r.ok)continue;data=await r.json();break}catch(e){}
+ }
+ if(!data){$('spm').textContent='周辺の情報を取得できませんでした。電波を確認して「更新」を押してください。';return}
+ SP.items=(data.elements||[]).map(e=>{
+  const t=e.tags||{},la=e.lat!=null?e.lat:(e.center&&e.center.lat),lo=e.lon!=null?e.lon:(e.center&&e.center.lon);
+  if(la==null)return null;
+  const ty=t.shop==='convenience'?'cv':t.amenity==='toilets'?'wc':'rest';
+  const nm=t.name||t.brand||(ty==='cv'?'コンビニ':ty==='wc'?'トイレ':t.amenity==='bench'?'ベンチ':t.leisure==='park'?'公園':'カフェ');
+  return {ty:ty,nm:nm,la:la,lo:lo,d:dist({la:la,lo:lo},c)};
+ }).filter(Boolean).sort((a,b)=>a.d-b.d);
+ spDraw(c.r);
+}
+function spDraw(r){
+ SP.lay.clearLayers();
+ const cnt={cv:0,wc:0,rest:0};
+ SP.items.forEach(it=>{
+  cnt[it.ty]++;
+  if(!SP.f[it.ty])return;
+  L.marker([it.la,it.lo],{icon:L.divIcon({className:'sp sp-'+it.ty,html:SPL[it.ty],iconSize:[28,28]}),zIndexOffset:500}).bindPopup('<b>'+esc(it.nm)+'</b><br>'+SPN[it.ty]+'・'+fmt(it.d)).addTo(SP.lay);
+ });
+ $('spm').textContent='コンビニ '+cnt.cv+'・トイレ '+cnt.wc+'・休憩 '+cnt.rest+(r?'（'+r+' m 以内）':'');
+}
+$('spb').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.f){SP.f[b.dataset.f]=SP.f[b.dataset.f]?0:1;b.setAttribute('aria-pressed',!!SP.f[b.dataset.f]);spDraw()}
+ else if(b.id==='spmode'){
+  if(SP.mode==='next'&&!G){$('spm').textContent='現在地が分かりません。「開始」を押してから切り替えてください。';return}
+  SP.mode=SP.mode==='next'?'here':'next';b.textContent=SP.mode==='next'?'次の駅周辺':'現在地周辺';spLoad(true);
+ }else if(b.id==='spr')spLoad(true);
+};
+$('zs').onclick=()=>{SP.on=!SP.on;$('zs').textContent='周辺スポット：'+(SP.on?'オン':'オフ');$('spb').hidden=!SP.on;if(SP.on)spLoad(true);else SP.lay.clearLayers()};
 $('hud').onclick=e=>{if(e.target.closest('a'))return;const o=$('hud').classList.toggle('open');$('hud').setAttribute('aria-expanded',o)};
 $('bk').onclick=()=>{S.p=Math.max(S.p-1,0);save();render()};
 map.on('rotate',setArw);
 map.on('dragstart',()=>{follow=false});
 map.on('zoomend',draw);
 window.addEventListener('resize',()=>map.invalidateSize());
-tile();build();
+tile();build();resume();
 })();
 </script>
 <script>
