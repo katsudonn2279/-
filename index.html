@@ -973,6 +973,12 @@ li button:active{transform:scale(.97)}
 .leaflet-popup-content-wrapper{border-radius:16px;background:var(--bg);color:var(--ink)}
 .leaflet-popup-tip{background:var(--bg)}
 #cvl{margin:0 0 4px}
+/* 路線選択シート: 路線バー(#lp)の下に潜って旧UIの枠が透けていたので、前面に出して新UIに揃える */
+.sheet{z-index:50}
+body:has(#sh:not([hidden])) #lp{visibility:hidden}
+.sheet .sh-h{align-items:stretch}
+.sheet .sh-h input,.sheet .sh-h button{min-height:48px;border:1px solid var(--glb);border-radius:18px;color:var(--ink)}
+.sheet .sh-h button{min-width:72px;padding:0 14px;font-weight:700;background-color:var(--gl);background-image:linear-gradient(135deg,var(--gh),rgba(255,255,255,0) 46%,rgba(255,255,255,.1));-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:inset 0 1px 0 var(--gh),var(--gls)}
 </style>
 </head>
 <body>
