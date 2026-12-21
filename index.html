@@ -1000,6 +1000,19 @@ body:has(#sh:not([hidden])) #lp{visibility:hidden}
 .dang{width:100%;min-height:50px;margin-top:12px;border-radius:20px}
 #ct{white-space:pre-line}
 .dbtn #cyes{background-color:color-mix(in srgb,#ff5a5f 55%,transparent);color:#14202b}
+/* 路線を選んだときの確認ダイアログ */
+.lbox{width:min(92vw,400px)}
+.dbox .lq{margin:0 0 12px;font-size:1.05rem;font-weight:800}
+.lh{display:flex;align-items:center;gap:8px;font-size:1.1rem}
+.lh i{flex:none;width:14px;height:14px;border-radius:50%}
+.ldm{margin:12px 0 8px;border:1px solid var(--glb);border-radius:20px;background-color:var(--gl);overflow:hidden}
+.ldm svg{display:block;width:100%;height:auto}
+.ldm .cs{stroke:var(--bg)}
+.ldm .sd{fill:var(--bg);stroke:var(--ink);stroke-width:1}
+.ldm .ep{stroke:var(--bg);stroke-width:2}
+.ldm text{fill:var(--ink);font-size:12px;font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+.lds{white-space:pre-line;line-height:1.6}
+.dbtn #ldyes{background-color:color-mix(in srgb,var(--lc) 62%,transparent);color:#14202b}
 </style>
 </head>
 <body>
@@ -1028,12 +1041,13 @@ body:has(#sh:not([hidden])) #lp{visibility:hidden}
 </div><label class="chk"><input type="checkbox" id="auto" checked>駅に近づいたら進捗を自動更新</label><label class="chk"><input type="checkbox" id="wl">歩行中は画面を点けたままにする</label></details>
 <ol id="list"></ol>
 <div class="foot"><button id="reset" type="button">進捗を最初に戻す</button><button id="clr" type="button">軌跡を消す</button><button id="upd" type="button">最新版に更新</button></div>
-<p class="hint" id="ver" style="text-align:center">バージョン v15</p>
+<p class="hint" id="ver" style="text-align:center">バージョン v16</p>
 </main>
 <div class="dock"><button id="loc" type="button">開始</button><button id="bk" type="button" aria-label="前の駅に戻す">戻す</button><button id="arr" class="ok" type="button">次の駅に着いた</button></div>
 <div class="sheet" id="rec" role="dialog" aria-label="記録と制覇" hidden><div class="sh-h"><div class="tabs"><button type="button" id="tc" aria-pressed="true">制覇</button><button type="button" id="th" aria-pressed="false">履歴</button></div><button type="button" id="rc0">閉じる</button></div><div id="rb"></div></div>
 <div class="dlg" id="dlg" role="alertdialog" hidden><div class="dbox"><p id="dt"></p><div class="dbtn"><button type="button" id="dno">続ける</button><button type="button" id="dyes">終了して保存</button></div></div></div>
 <div class="dlg" id="cdlg" role="alertdialog" aria-labelledby="ct" hidden><div class="dbox"><p id="ct"></p><div class="dbtn"><button type="button" id="cno">やめる</button><button type="button" id="cyes">削除する</button></div></div></div>
+<div class="dlg" id="ldlg" role="alertdialog" aria-labelledby="ldq" hidden><div class="dbox lbox"><p class="lq" id="ldq">この路線にしますか？</p><div class="lh"><i id="ldi"></i><b id="ldn"></b></div><div class="ldm" id="ldm"></div><p class="k lds" id="lds"></p><div class="dbtn"><button type="button" id="ldno">やめる</button><button type="button" id="ldyes">この路線にする</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="sheet" id="sh" role="dialog" aria-label="路線を選ぶ" hidden><div class="sh-h"><input id="q" type="search" placeholder="路線名で検索（例：京浜東北、東横）" aria-label="路線名で検索"><button id="qc" type="button">閉じる</button></div><div id="ll"></div></div>
 <script>/* @preserve
@@ -1161,7 +1175,30 @@ function lineList(){const t=$('q').value.trim();let o='';
 $('lp').onclick=()=>{$('sh').hidden=false;lineList();$('q').focus()};
 $('qc').onclick=()=>{$('sh').hidden=true};
 $('q').oninput=lineList;
-$('ll').onclick=e=>{const b=e.target.closest('.ln');if(!b)return;S.line=b.dataset.k;S.rev=false;S.start=0;follow=false;$('sh').hidden=true;build()};
+let PK=null;
+function lineData(k){const P=D[k].s.split(' ').map(x=>{const a=x.split(',');return{n:a[0],la:+a[1],lo:+a[2]}}).filter(p=>isFinite(p.la)&&isFinite(p.lo));let m=0;for(let i=1;i<P.length;i++)m+=dist(P[i-1],P[i]);if(D[k].loop&&P.length>2)m+=dist(P[P.length-1],P[0]);return{P:P,m:m}}
+function lineMap(k,P){
+ if(P.length<2)return '';
+ const lat0=P.reduce((a,p)=>a+p.la,0)/P.length,kx=Math.cos(lat0*Math.PI/180);
+ const X=P.map(p=>p.lo*kx),Y=P.map(p=>-p.la);
+ const x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
+ const W=320,H=220,pd=26,sc=Math.min((W-2*pd)/Math.max(x1-x0,1e-6),(H-2*pd)/Math.max(y1-y0,1e-6));
+ const ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
+ const pt=P.map((p,i)=>[ox+(X[i]-x0)*sc,oy+(Y[i]-y0)*sc]),c=D[k].c,loop=!!D[k].loop;
+ const d=pt.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')+(loop?'Z':'');
+ const r=P.length>80?1.6:P.length>40?2.2:3;
+ let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(D[k].n)+'の全体図"><path class="cs" d="'+d+'" fill="none" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>';
+ o+=pt.map(q=>'<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+r+'" class="sd"/>').join('');
+ if(!loop){const lab=(q,n)=>{const a=q[0]>W/2?'end':'start',x=q[0]+(a==='end'?-9:9);return '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="6" fill="'+c+'" class="ep"/><text x="'+x.toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" text-anchor="'+a+'">'+esc(n)+'</text>'};o+=lab(pt[0],P[0].n)+lab(pt[pt.length-1],P[P.length-1].n)}
+ return o+'</svg>'}
+function askLine(k){
+ if(!D[k])return;PK=k;const ds=lineData(k),c=covOf(k),t=tot(k);
+ $('ldi').style.background=D[k].c;$('ldn').textContent=D[k].n;$('ldm').innerHTML=lineMap(k,ds.P);
+ $('lds').textContent='全'+t+'駅・全長 約'+fmt(ds.m)+(D[k].loop?'・環状線':'')+(c?'\n歩いた駅：'+c+' / '+t+(c>=t?'（完歩）':''):'');
+ $('ldlg').hidden=false}
+$('ldno').onclick=()=>{PK=null;$('ldlg').hidden=true};
+$('ldyes').onclick=()=>{const k=PK;PK=null;$('ldlg').hidden=true;if(!k||!D[k])return;S.line=k;S.rev=false;S.start=0;follow=false;$('sh').hidden=true;build()};
+$('ll').onclick=e=>{const b=e.target.closest('.ln');if(!b)return;askLine(b.dataset.k)};
 $('start').onchange=e=>{S.start=+e.target.value;build()};
 $('rev').onclick=()=>{const nm=(base()[S.start]||{}).n;S.rev=!S.rev;S.start=Math.max(0,base().findIndex(x=>x.n===nm));build()};
 $('arr').onclick=()=>{hap(15);S.p=Math.min(S.p+1,S.goal);save();render()};
@@ -1174,6 +1211,7 @@ $('loc').onclick=()=>{
  $('gmsg').textContent='位置情報を取得しています…';
  follow=true;$('loc').textContent='終了';
  $('loc').dataset.run=1;startSession();T0=Date.now();$('hud').classList.add('open');$('hud').setAttribute('aria-expanded',true);if(NA)NA.startTracking();wid=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:3000,timeout:30000});
+ if(!RT.on)$('rt').click();
 };
 $('zi').onclick=()=>map.zoomIn();
 $('zo').onclick=()=>map.zoomOut();
@@ -1241,6 +1279,7 @@ function applyTheme(){
  $('m').classList.toggle('dk',dk&&ti!==2);
  $('zd').textContent='表示：'+THN[th];
  document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.setAttribute('content',dk?'#0f151b':'#f1f3f5'));
+ try{const nb=window.Native;if(nb&&typeof nb.setBars==='function')nb.setBars(dk?'#0F151B':'#F1F3F5',!dk)}catch(e){}
  if(R.length)draw();
 }
 $('zd').onclick=()=>{th=TH[(TH.indexOf(th)+1)%3];try{localStorage.setItem('ew3:th',th)}catch(e){}applyTheme()};
