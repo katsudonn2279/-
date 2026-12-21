@@ -979,6 +979,26 @@ body:has(#sh:not([hidden])) #lp{visibility:hidden}
 .sheet .sh-h{align-items:stretch}
 .sheet .sh-h input,.sheet .sh-h button{min-height:48px;border:1px solid var(--glb);border-radius:18px;color:var(--ink)}
 .sheet .sh-h button{min-width:72px;padding:0 14px;font-weight:700;background-color:var(--gl);background-image:linear-gradient(135deg,var(--gh),rgba(255,255,255,0) 46%,rgba(255,255,255,.1));-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:inset 0 1px 0 var(--gh),var(--gls)}
+/* 地図まわりのボタンを用途別に整理: 右=地図の操作、左下=機能、「表示」メニュー=見た目の設定 */
+.mc{position:absolute;left:8px;bottom:44px;z-index:1000;display:flex;gap:6px}
+.mc button{min-height:40px;padding:0 15px;border:1px solid var(--glb);border-radius:20px;background-color:var(--gl);background-image:linear-gradient(135deg,var(--gh),rgba(255,255,255,0) 46%,rgba(255,255,255,.1));-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:inset 0 1px 0 var(--gh),var(--gls);color:var(--ink);font-size:.82rem;font-weight:700;cursor:pointer}
+.mc button[aria-pressed=true]{background-color:color-mix(in srgb,var(--lc) 75%,transparent);background-image:none;color:#14202b}
+.spb{bottom:92px}
+#zr #nd{font-size:1.05rem}
+.zc>#zf,.zc>#zm{font-size:.72rem}
+/* 削除ボタン */
+:root{--del:#c62828}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--del:#ff8a80}}
+:root[data-theme="dark"]{--del:#ff8a80}
+.hrow{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
+.hrow .hi{flex:1;min-width:0;width:auto;margin-bottom:0}
+.hdel,.cdel,.wipe,.dang{border:1px solid var(--glb);background-color:color-mix(in srgb,#ff5a5f 18%,var(--gl));color:var(--del);font-weight:700;cursor:pointer}
+.hdel{flex:none;min-width:62px;border-radius:20px}
+.cdel{flex:none;min-height:30px;margin-left:10px;padding:0 12px;border-radius:15px;font-size:.76rem}
+.wipe{display:block;min-height:46px;margin:20px auto 8px;padding:0 22px;border-radius:23px}
+.dang{width:100%;min-height:50px;margin-top:12px;border-radius:20px}
+#ct{white-space:pre-line}
+.dbtn #cyes{background-color:color-mix(in srgb,#ff5a5f 55%,transparent);color:#14202b}
 </style>
 </head>
 <body>
@@ -988,8 +1008,9 @@ body:has(#sh:not([hidden])) #lp{visibility:hidden}
 <div class="map" id="mp">
 <div id="m"></div>
 <div class="hud" id="hud" role="button" tabindex="0" aria-expanded="false"><div class="hr"><span id="arw" aria-hidden="true">↑</span><div><p class="big" id="nxt"></p><p class="k" id="dist"></p></div></div><div class="hx"><p class="k" id="gd"></p><p class="k" id="rsum"></p><ol class="rs" id="rs"></ol><div class="hb"><button id="rr" type="button" class="gm">経路を更新</button><a id="gm" class="gm" target="_blank" rel="noopener">Googleマップで開く</a></div></div></div>
-<div class="zc"><div class="zg"><button id="zi" type="button" aria-label="拡大">＋</button><button id="zo" type="button" aria-label="縮小">－</button></div><button id="zl" type="button" aria-label="現在地へ移動">◎</button><button id="rt" type="button" aria-pressed="false" aria-label="次の駅までの歩く経路を表示">経路</button><button id="zm" type="button" aria-expanded="false" aria-haspopup="true" aria-label="その他の操作">⋯</button></div>
-<div class="zmenu" id="zmenu" hidden><button id="zf" type="button">路線全体を表示</button><button id="zt" type="button">地図：淡色</button><button id="zr" type="button">向き：北が上</button><button id="zn" type="button"><span id="nd">N</span> 北を上に戻す</button><button id="zd" type="button">表示：自動</button><button id="zs" type="button">周辺スポット：オフ</button><button id="zk" type="button">記録・制覇</button><button id="zx" type="button">全画面表示</button></div>
+<div class="zc"><div class="zg"><button id="zi" type="button" aria-label="拡大">＋</button><button id="zo" type="button" aria-label="縮小">－</button></div><button id="zl" type="button" aria-label="現在地へ移動">◎</button><button id="zr" type="button" aria-pressed="false" aria-label="向きの切り替え（北が上／進行方向）"><span id="nd">N</span></button><button id="zf" type="button" aria-label="路線全体を表示">全体</button><button id="zm" type="button" aria-expanded="false" aria-haspopup="true" aria-label="表示の設定">表示</button></div>
+<div class="mc"><button id="rt" type="button" aria-pressed="false" aria-label="次の駅までの歩く経路を表示">経路</button><button id="zs" type="button" aria-pressed="false" aria-label="周辺スポットを表示">周辺</button><button id="zk" type="button" aria-label="記録と制覇を開く">記録</button></div>
+<div class="zmenu" id="zmenu" hidden><button id="zt" type="button">地図：淡色</button><button id="zd" type="button">表示：自動</button><button id="zx" type="button">全画面表示</button></div>
 <div class="spb" id="spb" hidden><div class="spr"><button type="button" data-f="cv" aria-pressed="true">コンビニ</button><button type="button" data-f="wc" aria-pressed="true">トイレ</button><button type="button" data-f="rest" aria-pressed="true">休憩</button><button type="button" id="spmode">次の駅周辺</button><button type="button" id="spr">更新</button></div><p class="k" id="spm"></p></div>
 </div>
 <p class="hint" id="gmsg" aria-live="polite"></p>
@@ -1006,11 +1027,12 @@ body:has(#sh:not([hidden])) #lp{visibility:hidden}
 </div><label class="chk"><input type="checkbox" id="auto" checked>駅に近づいたら進捗を自動更新</label><label class="chk"><input type="checkbox" id="wl">歩行中は画面を点けたままにする</label></details>
 <ol id="list"></ol>
 <div class="foot"><button id="reset" type="button">進捗を最初に戻す</button><button id="clr" type="button">軌跡を消す</button><button id="upd" type="button">最新版に更新</button></div>
-<p class="hint" id="ver" style="text-align:center">バージョン v12</p>
+<p class="hint" id="ver" style="text-align:center">バージョン v14</p>
 </main>
 <div class="dock"><button id="loc" type="button">開始</button><button id="bk" type="button" aria-label="前の駅に戻す">戻す</button><button id="arr" class="ok" type="button">次の駅に着いた</button></div>
 <div class="sheet" id="rec" role="dialog" aria-label="記録と制覇" hidden><div class="sh-h"><div class="tabs"><button type="button" id="tc" aria-pressed="true">制覇</button><button type="button" id="th" aria-pressed="false">履歴</button></div><button type="button" id="rc0">閉じる</button></div><div id="rb"></div></div>
 <div class="dlg" id="dlg" role="alertdialog" hidden><div class="dbox"><p id="dt"></p><div class="dbtn"><button type="button" id="dno">続ける</button><button type="button" id="dyes">終了して保存</button></div></div></div>
+<div class="dlg" id="cdlg" role="alertdialog" aria-labelledby="ct" hidden><div class="dbox"><p id="ct"></p><div class="dbtn"><button type="button" id="cno">やめる</button><button type="button" id="cyes">削除する</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="sheet" id="sh" role="dialog" aria-label="路線を選ぶ" hidden><div class="sh-h"><input id="q" type="search" placeholder="路線名で検索（例：京浜東北、東横）" aria-label="路線名で検索"><button id="qc" type="button">閉じる</button></div><div id="ll"></div></div>
 <script>/* @preserve
@@ -1163,8 +1185,8 @@ function onOri(e){let h=null;if(typeof e.webkitCompassHeading==='number')h=e.web
 function oriStart(){if(oriOn)return;oriOn=true;
  const go=()=>window.addEventListener('ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation',onOri,true);
  if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')go()}).catch(()=>{});else go()}
-$('zr').onclick=()=>{hm=!hm;$('zr').textContent='向き：'+(hm?'進行方向':'北が上');if(hm){oriStart();$('gmsg').textContent='向きを取得しています。スマホを持って歩くと地図が回ります。';if(hd!=null)setUp(hd)}else map.setBearing(0)};
-$('zn').onclick=()=>{hm=false;$('zr').textContent='向き：北が上';map.setBearing(0)};
+function setHm(on){hm=on;$('zr').setAttribute('aria-pressed',on);if(on){oriStart();$('gmsg').textContent='向きを取得しています。スマホを持って歩くと地図が回ります。';if(hd!=null)setUp(hd)}else map.setBearing(0)}
+$('zr').onclick=()=>{const b=((map.getBearing?map.getBearing():0)%360+360)%360;if(hm||(b>1&&b<359)){setHm(false);toast('向き：北が上')}else{setHm(true);toast('向き：進行方向')}};
 $('zx').onclick=()=>{const f=$('mp').classList.toggle('full');document.body.style.overflow=f?'hidden':'';$('zx').textContent=f?'全画面を終了':'全画面表示';setTimeout(()=>map.invalidateSize(),60)};
 $('goal').onchange=e=>{S.goal=+e.target.value;if(S.p>S.goal)S.p=S.goal;saveG();render();fit()};
 let RT={on:false,pts:[],st:[],dist:0,dur:0,p:-1,t:0,ld:false,fromG:false};
@@ -1323,21 +1345,36 @@ function renderRec(){
  if(tab==='c'){
   const ids=Object.keys(COV).filter(k=>D[k]&&covOf(k)>0).sort((a,b)=>covOf(b)/tot(b)-covOf(a)/tot(a));
   if(!ids.includes(S.line))ids.unshift(S.line);
-  $('rb').innerHTML=ids.map(k=>{const c=covOf(k),t=tot(k);return '<div class="cv"><div class="cvh"><i style="background:'+D[k].c+'"></i><b>'+esc(D[k].n)+'</b>'+(c>=t?'<em>完歩</em>':'')+'<span>'+c+' / '+t+'駅</span></div><div class="cvb"><u style="width:'+Math.round(c/t*100)+'%;background:'+D[k].c+'"></u></div></div>'}).join('');
+  $('rb').innerHTML=ids.map(k=>{const c=covOf(k),t=tot(k);return '<div class="cv"><div class="cvh"><i style="background:'+D[k].c+'"></i><b>'+esc(D[k].n)+'</b>'+(c>=t?'<em>完歩</em>':'')+'<span>'+c+' / '+t+'駅</span>'+(c>0?'<button type="button" class="cdel" data-cd="'+esc(k)+'">消す</button>':'')+'</div><div class="cvb"><u style="width:'+Math.round(c/t*100)+'%;background:'+D[k].c+'"></u></div></div>'}).join('')+(ids.some(k=>covOf(k)>0)?'<button type="button" class="wipe" data-wipe="c">制覇をすべて消す</button>':'');
  }else{
-  $('rb').innerHTML=LOGS.map(r=>'<button type="button" class="hi" data-id="'+r.id+'"><b>'+esc(r.ln)+'</b><span>'+fmDate(r.start)+'</span><span>'+esc(r.from)+' → '+esc(r.to)+'・'+fmt(r.dist)+'・'+fmMin(r.dur)+'</span></button>').join('')||'<p class="hint">まだ歩いた記録がありません。「開始」から「終了」までが1回の記録になります。</p>';
+  $('rb').innerHTML=LOGS.map(r=>'<div class="hrow"><button type="button" class="hi" data-id="'+r.id+'"><b>'+esc(r.ln)+'</b><span>'+fmDate(r.start)+'</span><span>'+esc(r.from)+' → '+esc(r.to)+'・'+fmt(r.dist)+'・'+fmMin(r.dur)+'</span></button><button type="button" class="hdel" data-del="'+r.id+'" aria-label="この記録を削除">削除</button></div>').join('')+(LOGS.length?'<button type="button" class="wipe" data-wipe="h">履歴をすべて削除</button>':'')||'<p class="hint">まだ歩いた記録がありません。「開始」から「終了」までが1回の記録になります。</p>';
  }
 }
 function showRec(id){
  const r=LOGS.find(x=>x.id==id);if(!r){renderRec();return}
  cur=id;
- $('rb').innerHTML='<button type="button" class="bk2" id="rbk">‹ 履歴へ戻る</button><h3 class="rt">'+esc(r.ln)+'</h3><p class="k">'+fmDate(r.start)+'</p><div class="stats"><div><b>'+fmt(r.dist)+'</b><span>距離</span></div><div><b>'+fmMin(r.dur)+'</b><span>時間</span></div><div><b>'+r.st.length+'</b><span>通った駅</span></div></div><p class="k">'+esc(r.from)+' → '+esc(r.to)+'</p><div class="acts"><button type="button" data-a="gs">GPXを共有</button><button type="button" data-a="gv">GPXを保存</button><button type="button" data-a="is">画像を共有</button><button type="button" data-a="iv">画像を保存</button></div>';
+ $('rb').innerHTML='<button type="button" class="bk2" id="rbk">‹ 履歴へ戻る</button><h3 class="rt">'+esc(r.ln)+'</h3><p class="k">'+fmDate(r.start)+'</p><div class="stats"><div><b>'+fmt(r.dist)+'</b><span>距離</span></div><div><b>'+fmMin(r.dur)+'</b><span>時間</span></div><div><b>'+r.st.length+'</b><span>通った駅</span></div></div><p class="k">'+esc(r.from)+' → '+esc(r.to)+'</p><div class="acts"><button type="button" data-a="gs">GPXを共有</button><button type="button" data-a="gv">GPXを保存</button><button type="button" data-a="is">画像を共有</button><button type="button" data-a="iv">画像を保存</button></div><button type="button" class="dang" data-a="del">この記録を削除</button>';
 }
 $('tc').onclick=()=>{tab='c';renderRec()};
 $('th').onclick=()=>{tab='h';renderRec()};
 $('rc0').onclick=()=>{$('rec').hidden=true};
 $('zk').onclick=()=>{tab='c';openRec()};
-$('rb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('hi'))showRec(b.dataset.id);else if(b.id==='rbk'){tab='h';renderRec()}else if(b.dataset.a)act(b.dataset.a,cur)};
+let CF=null;
+function confirmDel(msg,yes,fn){$('ct').textContent=msg;$('cyes').textContent=yes;CF=fn;$('cdlg').hidden=false}
+$('cno').onclick=()=>{CF=null;$('cdlg').hidden=true};
+$('cyes').onclick=()=>{const f=CF;CF=null;$('cdlg').hidden=true;if(f)f()};
+function delLog(id){const i=LOGS.findIndex(x=>x.id==id);if(i<0)return;LOGS.splice(i,1);try{localStorage.removeItem('ew3:trk:'+id)}catch(e){}ls.s('ew3:logs',LOGS);cur=null;tab='h';renderRec();hap(20);toast('記録を削除しました')}
+function delAllLogs(){LOGS.forEach(r=>{try{localStorage.removeItem('ew3:trk:'+r.id)}catch(e){}});LOGS.length=0;ls.s('ew3:logs',LOGS);cur=null;tab='h';renderRec();hap(20);toast('履歴をすべて削除しました')}
+function delCov(k){delete COV[k];ls.s('ew3:cov',COV);if(k===S.line)trackProgress(Math.min(S.p,S.goal));renderRec();hap(20);toast('制覇を消しました')}
+function delAllCov(){Object.keys(COV).forEach(k=>delete COV[k]);ls.s('ew3:cov',COV);trackProgress(Math.min(S.p,S.goal));renderRec();hap(20);toast('制覇をすべて消しました')}
+function logName(r){return '「'+r.ln+'」'+fmDate(r.start)+' の記録を削除します。元に戻せません。'}
+$('rb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.del){const r=LOGS.find(x=>x.id==d.del);if(r)confirmDel(logName(r),'削除する',()=>delLog(r.id))}
+ else if(d.a==='del'){const r=LOGS.find(x=>x.id==cur);if(r)confirmDel(logName(r),'削除する',()=>delLog(r.id))}
+ else if(d.cd){const k=d.cd;if(!D[k])return;confirmDel('「'+D[k].n+'」の制覇（'+covOf(k)+' / '+tot(k)+'駅）を消します。歩いた履歴は消えません。'+(k===S.line?'\n※いま選んでいる路線なので、現在の駅までは再び制覇扱いになります。':''),'消す',()=>delCov(k))}
+ else if(d.wipe==='c')confirmDel('すべての路線の制覇を消します。歩いた履歴は消えません。\n※いま選んでいる路線は、現在の駅までが再び制覇扱いになります。','すべて消す',delAllCov)
+ else if(d.wipe==='h')confirmDel('歩いた履歴 '+LOGS.length+' 件をすべて削除します。元に戻せません。','すべて削除',delAllLogs)
+ else if(b.classList.contains('hi'))showRec(d.id);else if(b.id==='rbk'){tab='h';renderRec()}else if(d.a)act(d.a,cur)};
 function gpx(r){
  const x=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),pts=ls.g('ew3:trk:'+r.id,[]);
  let o='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="沿線ウォーカー" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>'+x(r.ln+' '+fmDate(r.start))+'</name></metadata>\n';
@@ -1434,7 +1471,7 @@ $('spb').onclick=e=>{
   SP.mode=SP.mode==='next'?'here':'next';b.textContent=SP.mode==='next'?'次の駅周辺':'現在地周辺';spLoad(true);
  }else if(b.id==='spr')spLoad(true);
 };
-$('zs').onclick=()=>{SP.on=!SP.on;$('zs').textContent='周辺スポット：'+(SP.on?'オン':'オフ');$('spb').hidden=!SP.on;if(SP.on)spLoad(true);else SP.lay.clearLayers()};
+$('zs').onclick=()=>{SP.on=!SP.on;$('zs').setAttribute('aria-pressed',SP.on);$('spb').hidden=!SP.on;if(SP.on)spLoad(true);else SP.lay.clearLayers()};
 $('hud').onclick=e=>{if(e.target.closest('a'))return;const o=$('hud').classList.toggle('open');$('hud').setAttribute('aria-expanded',o)};
 $('bk').onclick=()=>{S.p=Math.max(S.p-1,0);save();render()};
 map.on('rotate',setArw);
